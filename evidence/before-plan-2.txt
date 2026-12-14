@@ -1,0 +1,32 @@
+Limit  (cost=2877.67..2877.70 rows=10 width=27) (actual time=147.075..147.088 rows=10 loops=1)
+  Buffers: shared hit=655
+  ->  Sort  (cost=2877.67..2902.67 rows=10000 width=27) (actual time=147.072..147.082 rows=10 loops=1)
+        Sort Key: (count(*)) DESC, b.id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=655
+        ->  HashAggregate  (cost=2561.58..2661.58 rows=10000 width=27) (actual time=139.203..143.283 rows=10000 loops=1)
+              Group Key: b.id
+              Batches: 1  Memory Usage: 1425kB
+              Buffers: shared hit=649
+              ->  Hash Join  (cost=1186.00..2311.58 rows=50000 width=19) (actual time=27.058..107.005 rows=50000 loops=1)
+                    Hash Cond: (c.book_id = b.id)
+                    Buffers: shared hit=649
+                    ->  Hash Join  (cost=808.00..1802.27 rows=50000 width=4) (actual time=18.523..67.671 rows=50000 loops=1)
+                          Hash Cond: (l.copy_id = c.id)
+                          Buffers: shared hit=496
+                          ->  Seq Scan on loans l  (cost=0.00..863.00 rows=50000 width=4) (actual time=0.024..12.427 rows=50000 loops=1)
+                                Buffers: shared hit=363
+                          ->  Hash  (cost=433.00..433.00 rows=30000 width=8) (actual time=17.982..17.984 rows=30000 loops=1)
+                                Buckets: 32768  Batches: 1  Memory Usage: 1428kB
+                                Buffers: shared hit=133
+                                ->  Seq Scan on copies c  (cost=0.00..433.00 rows=30000 width=8) (actual time=0.010..6.191 rows=30000 loops=1)
+                                      Buffers: shared hit=133
+                    ->  Hash  (cost=253.00..253.00 rows=10000 width=19) (actual time=8.050..8.051 rows=10000 loops=1)
+                          Buckets: 16384  Batches: 1  Memory Usage: 635kB
+                          Buffers: shared hit=153
+                          ->  Seq Scan on books b  (cost=0.00..253.00 rows=10000 width=19) (actual time=0.023..3.790 rows=10000 loops=1)
+                                Buffers: shared hit=153
+Planning:
+  Buffers: shared hit=108
+Planning Time: 1.681 ms
+Execution Time: 149.317 ms

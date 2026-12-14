@@ -1,0 +1,8 @@
+Aggregate  (cost=1363.00..1363.01 rows=1 width=16) (actual time=22.881..22.883 rows=1 loops=1)
+  Buffers: shared hit=363
+  ->  Seq Scan on loans  (cost=0.00..863.00 rows=50000 width=8) (actual time=0.011..13.442 rows=50000 loops=1)
+        Buffers: shared hit=363
+Planning:
+  Buffers: shared hit=57
+Planning Time: 0.668 ms
+Execution Time: 23.085 ms

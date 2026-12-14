@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Карточка книги · Библиотека</title>
+<style>
+  body { margin: 0 auto; padding: 28px 24px; max-width: 760px; font: 16px system-ui, sans-serif; background: #f4f6fa; color: #233344; }
+  h1, h2 { color: #000; }
+  article { padding: 20px; margin-top: 20px; background: white; border-radius: 12px; }
+  input, button { font: inherit; padding: 8px; }
+  figure { margin: 0; display: inline-block; vertical-align: top; }
+  figure + figure { margin-left: 24px; }
+  img { object-fit: contain; width: auto; height: 245px; border: 1px solid #d5dce2; }
+  figcaption { margin-top: 6px; }
+  #message { color: #9c221b; }
+</style>
+<a href="/">← Журнал выдач</a>
+<h1>Карточка книги</h1>
+<form id="login">
+  <label>Пароль библиотекаря <input type="password" id="password" required></label>
+  <button>Открыть</button>
+</form>
+<p id="message" role="alert"></p>
+<article id="book" hidden>
+  <h2 id="title"></h2>
+  <figure id="cover" hidden><img alt="Обложка книги"><figcaption>Обложка</figcaption></figure>
+  <figure id="scan" hidden><img alt="Скан документа"><figcaption>Скан документа</figcaption></figure>
+</article>
+<script>
+  const byId = id => document.getElementById(id);
+  const target = '/api' + location.pathname;
+  byId('login').addEventListener('submit', async event => {
+    event.preventDefault();
+    byId('message').textContent = '';
+    byId('book').hidden = true;
+    const headers = {Authorization: 'Basic ' + btoa('librarian:' + byId('password').value)};
+    try {
+      const response = await fetch(target, {headers});
+      if (!response.ok) throw Error(response.status === 401 ? 'Проверьте пароль.' : 'Карточка недоступна.');
+      const entry = await response.json();
+      byId('title').textContent = entry.title;
+      await Promise.all(['cover', 'scan'].map(async kind => {
+        const figure = byId(kind);
+        figure.hidden = true;
+        if (!entry[kind]) return;
+        const file = await fetch(entry[kind], {headers});
+        if (!file.ok) throw Error('Файл недоступен.');
+        const image = figure.querySelector('img');
+        if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src);
+        image.src = URL.createObjectURL(await file.blob());
+        figure.hidden = false;
+      }));
+      byId('book').hidden = false;
+    } catch (error) {
+      byId('message').textContent = error.message;
+    }
+  });
+</script>
+</html>

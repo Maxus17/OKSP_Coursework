@@ -1,0 +1,38 @@
+Subquery Scan on totals  (cost=3810.58..3810.59 rows=1 width=48) (actual time=115.318..115.326 rows=1 loops=1)
+  Buffers: shared hit=895
+  InitPlan 1
+    ->  Aggregate  (cost=2447.57..2447.58 rows=1 width=32) (actual time=94.343..94.349 rows=1 loops=1)
+          Buffers: shared hit=532
+          ->  Nested Loop  (cost=2368.65..2447.52 rows=10 width=27) (actual time=94.142..94.184 rows=10 loops=1)
+                Buffers: shared hit=532
+                ->  Limit  (cost=2368.37..2368.39 rows=10 width=12) (actual time=94.005..94.014 rows=10 loops=1)
+                      Buffers: shared hit=502
+                      ->  Sort  (cost=2368.37..2393.37 rows=10000 width=12) (actual time=94.003..94.009 rows=10 loops=1)
+                            Sort Key: (count(*)) DESC, c.book_id
+                            Sort Method: top-N heapsort  Memory: 25kB
+                            Buffers: shared hit=502
+                            ->  HashAggregate  (cost=2052.27..2152.27 rows=10000 width=12) (actual time=86.516..90.545 rows=10000 loops=1)
+                                  Group Key: c.book_id
+                                  Batches: 1  Memory Usage: 1169kB
+                                  Buffers: shared hit=496
+                                  ->  Hash Join  (cost=808.00..1802.27 rows=50000 width=4) (actual time=22.270..61.647 rows=50000 loops=1)
+                                        Hash Cond: (l.copy_id = c.id)
+                                        Buffers: shared hit=496
+                                        ->  Seq Scan on loans l  (cost=0.00..863.00 rows=50000 width=4) (actual time=0.017..10.086 rows=50000 loops=1)
+                                              Buffers: shared hit=363
+                                        ->  Hash  (cost=433.00..433.00 rows=30000 width=8) (actual time=21.668..21.669 rows=30000 loops=1)
+                                              Buckets: 32768  Batches: 1  Memory Usage: 1428kB
+                                              Buffers: shared hit=133
+                                              ->  Seq Scan on copies c  (cost=0.00..433.00 rows=30000 width=8) (actual time=0.025..8.698 rows=30000 loops=1)
+                                                    Buffers: shared hit=133
+                ->  Index Scan using books_pkey on books b  (cost=0.29..7.90 rows=1 width=19) (actual time=0.015..0.015 rows=1 loops=10)
+                      Index Cond: (id = c.book_id)
+                      Buffers: shared hit=30
+  ->  Aggregate  (cost=1363.00..1363.01 rows=1 width=16) (actual time=20.968..20.969 rows=1 loops=1)
+        Buffers: shared hit=363
+        ->  Seq Scan on loans  (cost=0.00..863.00 rows=50000 width=8) (actual time=0.024..11.093 rows=50000 loops=1)
+              Buffers: shared hit=363
+Planning:
+  Buffers: shared hit=165
+Planning Time: 2.285 ms
+Execution Time: 117.489 ms
